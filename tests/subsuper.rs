@@ -24,9 +24,15 @@ fn do_test_subscript_minus1(replace: ReplaceFunc) {
     do_assert("cm_{-1}", "cm₋₁")
 }
 
+fn do_test_multi_superscript(replace: ReplaceFunc) {
+    let do_assert = assert_func!(replace);
+    do_assert("a^{1} b^{2}", "a¹ b²")
+}
+
 declare_tests!(
     superscript_12,
     superscript_minus1,
     subscript_12,
-    subscript_minus1
+    subscript_minus1,
+    multi_superscript
 );

@@ -43,31 +43,14 @@ pub fn replace(text: &str) -> String {
         replace_char: char,
     ) -> String {
         assert!(matches!(replace_char, '^' | '_'));
-        let mut offset = 0isize;
-        let mut text = orig_text.to_string();
-        for s in find_regex.find_iter(orig_text) {
-            let mut count = 0usize;
-            let target_text = s.as_str();
-            let new_string = sub_regex.replace_all(
-                &target_text[2..target_text.len() - 1],
-                |c: &regex::Captures| {
-                    count += 1;
-                    format!("{replace_char}{}", &c[0])
+        find_regex.replace_all(orig_text, |c_outer: &regex::Captures| {
+            sub_regex.replace_all(
+                &c_outer[0][2..c_outer[0].len() - 1],
+                |c_inner: &regex::Captures| {
+                    format!("{replace_char}{}", &c_inner[0])
                 },
-            );
-            // f = f[:s.start() + offset] + newstring + f[s.end() + offset:]
-            let mut buffer = String::with_capacity(text.len() + new_string.len());
-            {
-                let offset = usize::try_from(offset).unwrap();
-                buffer.push_str(&text[..s.start() + offset]);
-                buffer.push_str(&new_string);
-                buffer.push_str(&text[s.end() + offset..]);
-            }
-            text = buffer;
-            let count = isize::try_from(count).unwrap();
-            offset += (count * 2) - (count + 3);
-        }
-        text
+            ).to_string()
+        }).to_string()
     }
     // expand groups of subscripts: \_{01234}
     {
